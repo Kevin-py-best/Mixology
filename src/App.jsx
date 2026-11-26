@@ -36,6 +36,11 @@ export default function App() {
   const [selectedBar, setSelectedBar] = useState(null)
   const [cocktailReturnPage, setCocktailReturnPage] = useState('explorer')
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    document.getElementById('page-content')?.focus({ preventScroll: true })
+  }, [page, selectedCocktail, selectedBar])
+
   const handleQuizComplete = async answers => {
     const updatedUser = await accountService.saveQuiz(answers)
     account.setUser(updatedUser)
@@ -67,11 +72,11 @@ export default function App() {
   }
 
   return (
-    <div style={{ backgroundColor: '#1A1918', minHeight: '100vh', color: '#F0EBE1' }}>
+    <div className={`mobile-app${page === 'quiz' ? ' is-quiz' : ''}`} style={{ backgroundColor: '#1A1918', minHeight: '100vh', color: '#F0EBE1' }}>
       {page !== 'quiz' && (
         <Navbar currentPage={page === 'bar-detail' ? 'bars' : page} onNavigate={navigate} onSearch={setSearchQuery} signedIn={Boolean(account.user)} />
       )}
-      <main>
+      <main id="page-content" tabIndex={-1}>
         {account.error && <p className="account-error" role="alert">{account.error}</p>}
         {!account.ready && <p className="session-loading" role="status">Restoring your session…</p>}
         {account.ready && page === "home" && (
@@ -127,6 +132,7 @@ export default function App() {
             slug={selectedCocktail.slug}
             cocktail={selectedCocktail}
             onBack={() => setPage(cocktailReturnPage)}
+            backLabel={cocktailReturnPage === 'bar-detail' ? 'Back to bar' : cocktailReturnPage === 'home' ? 'Back to home' : 'Back to cocktails'}
             onNavigate={setPage}
             onSelectBar={openBar}
           />

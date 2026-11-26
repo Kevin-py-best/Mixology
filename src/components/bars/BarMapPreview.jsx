@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import OneMap from './OneMap'
+import SwipeCarousel from '../SwipeCarousel'
 
 const PAGE_SIZE = 6
 const hasLocation = bar => Number.isFinite(bar.latitude) && Number.isFinite(bar.longitude)
@@ -141,12 +142,16 @@ export default function BarMapPreview({ bars, onSelectBar }) {
         </div>
         {visibleBars.length ? (
           <>
-            <div className="bars-directory-grid">
+            <SwipeCarousel
+              key={`${area}:${query}:${currentPage}:${userLocation?.latitude ?? ''}:${userLocation?.longitude ?? ''}`}
+              label="Explore every bar"
+              className="bars-directory-carousel"
+            >
               {pageBars.map((bar, index) => <BarCard key={bar.id} bar={bar}
                 number={(currentPage - 1) * PAGE_SIZE + index + 1}
                 distance={userLocation && hasLocation(bar) ? distanceKm(userLocation, bar) : null}
                 onSelect={onSelectBar} />)}
-            </div>
+            </SwipeCarousel>
             {totalPages > 1 && (
               <nav className="bars-pagination" aria-label="Bar pages">
                 <button type="button" onClick={() => changePage(currentPage - 1)} disabled={currentPage === 1}>← Previous</button>
